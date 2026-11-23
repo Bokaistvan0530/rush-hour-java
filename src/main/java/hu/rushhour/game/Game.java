@@ -10,6 +10,8 @@ import hu.rushhour.model.Board;
 import hu.rushhour.service.BoardPrinter;
 import hu.rushhour.service.MoveValidator;
 import hu.rushhour.ui.ConsoleMenu;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Locale;
@@ -18,9 +20,10 @@ import java.util.Random;
 import java.util.Scanner;
 
 /**
-* Console controller: human turn, computer turn, exit, save and resume.
+* Console controller: human turn, computer turn, sliding exits, save and resume.
 */
 public final class Game {
+  private static final Logger LOG = LoggerFactory.getLogger(Game.class);
   private final ConsoleMenu menu = new ConsoleMenu();
   private final BoardPrinter printer = new BoardPrinter();
   private final MoveValidator validator = new MoveValidator();
@@ -61,6 +64,7 @@ public final class Game {
     } catch (SQLException e) {
       System.out.println("Database error: " + e.getMessage());
     }
+    LOG.info("Game started for player {}", player);
     System.out.println("Commands: " + menu.help());
     while (true) {
       System.out.println(printer.print(board));
@@ -118,19 +122,17 @@ public final class Game {
             require(p, 3);
             char id = vehicleId(p[1]);
             int distance = Integer.parseInt(p[2]);
+            if (id == GameSettings.HUMAN_CAR && board.canSlideOut(id, distance)) {
+              board.slideOut(id, distance);
+              events.publish(new GameEvent("move", id + " " + distance));
+              finish(GameResult.HUMAN_WIN);
+              return;
+            }
             validator.validate(board, id, distance);
             board.move(id, distance);
             events.publish(new GameEvent("move", id + " " + distance));
+            LOG.debug("Human moved {} by {}", id, distance);
             turn = Turn.COMPUTER;
-          }
-          case "exit" -> {
-            require(p, 2);
-            if (vehicleId(p[1]) != GameSettings.HUMAN_CAR
-                || !board.exit(GameSettings.HUMAN_CAR)) {
-              throw new IllegalArgumentException("A must reach the right edge first");
-            }
-            finish(GameResult.HUMAN_WIN);
-            return;
           }
           default -> System.out.println("Unknown command. Type help.");
         }
@@ -141,23 +143,26 @@ public final class Game {
   }
 
   private boolean computerTurn() {
-    if (board.canExit(GameSettings.COMPUTER_CAR)) {
-      board.exit(GameSettings.COMPUTER_CAR);
-      finish(GameResult.COMPUTER_WIN);
-      return true;
-    }
     Optional<Board.Move> choice = ai.choose(board);
     if (choice.isEmpty()) {
       finish(GameResult.DRAW);
       return true;
     }
     Board.Move m = choice.get();
+    if (m.id() == GameSettings.COMPUTER_CAR && board.canSlideOut(m.id(), m.delta())) {
+      board.slideOut(m.id(), m.delta());
+      System.out.println("Computer moved " + m.id() + " by " + m.delta());
+      finish(GameResult.COMPUTER_WIN);
+      return true;
+    }
     board.move(m.id(), m.delta());
     System.out.println("Computer moved " + m.id() + " by " + m.delta());
+    LOG.debug("Computer moved {} by {}", m.id(), m.delta());
     return false;
   }
 
   private void finish(GameResult result) {
+    LOG.info("Game finished: {}", result);
     switch (result) {
       case HUMAN_WIN -> {
         System.out.println("You win!");

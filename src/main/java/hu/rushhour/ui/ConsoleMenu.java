@@ -9,7 +9,7 @@ public final class ConsoleMenu {
    * @return available commands
    */
   public String help() {
-    return "move C 2 | exit A | save board.txt | load board.txt | "
+    return "move C 2 | move A 1 | save board.txt | load board.txt | "
         + "savexml game.xml | loadxml game.xml | scores | help | quit";
   }
 }

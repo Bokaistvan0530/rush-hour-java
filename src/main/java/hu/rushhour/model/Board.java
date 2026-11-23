@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A jatektabla szabalyait kezeli.
@@ -181,18 +182,49 @@ public final class Board {
   }
 
   /**
-   * Eltavolitja a tavozo jarmuvet.
+   * Meghatarozza a celjarmu kilepo csusztatasat. Az utolso lepes
+   * egy mezovel a palya szelen tul viszi a jarmuvet. A bent megtett
+   * szakasz is utkozesmentes kell legyen.
    *
-   * @param id jarmu azonosito
-   * @return igaz, ha tavozhatott
+   * @param id A (jobbra) vagy B (balra)
+   * @return a kivezeto lepes, ha a kijarathoz vezeto ut szabad
    */
-  public boolean exit(char id) {
+  public Optional<Move> exitMove(char id) {
     id = Character.toUpperCase(id);
-    if (!canExit(id)) {
-      return false;
+    Vehicle v = get(id);
+    if (v == null || !v.horizontal() || (id != 'A' && id != 'B')) {
+      return Optional.empty();
     }
-    vehicles.remove(id);
-    return true;
+    int delta = id == 'A' ? cols - (v.col() + v.length()) + 1 : -v.col() - 1;
+    int inside = delta - Integer.signum(delta);
+    if (inside != 0 && !canMove(id, inside)) {
+      return Optional.empty();
+    }
+    return Optional.of(new Move(id, delta));
+  }
+
+  /**
+   * Ellenorzi, hogy pontosan a kijaraton keresztul tavozik-e a celjarmu.
+   *
+   * @param id celjarmu azonosito
+   * @param delta az utolso csusztatas tavolsaga
+   * @return igaz, ha ez szabalyos kilepes
+   */
+  public boolean canSlideOut(char id, int delta) {
+    return exitMove(id).map(move -> move.delta() == delta).orElse(false);
+  }
+
+  /**
+   * A celjarmuvet a megadott csusztatassal kivezeti a palyarol.
+   *
+   * @param id celjarmu azonosito
+   * @param delta kilepo csusztatas
+   */
+  public void slideOut(char id, int delta) {
+    if (!canSlideOut(id, delta)) {
+      throw new IllegalArgumentException("Illegal exit slide");
+    }
+    vehicles.remove(Character.toUpperCase(id));
   }
 
   /** Ellenorzi a ket fo jarmu jelenletet. */

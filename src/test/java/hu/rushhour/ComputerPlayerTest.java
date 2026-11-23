@@ -17,7 +17,8 @@ class ComputerPlayerTest {
         ComputerPlayer ai = new ComputerPlayer(new Random(5));
         for (int i = 0; i < 100; i++) {
             Board.Move m = ai.choose(b).orElseThrow();
-            assertTrue(b.canMove(m.id(), m.delta()));
+            assertTrue(b.canMove(m.id(), m.delta())
+                    || (m.id() == 'B' && b.canSlideOut(m.id(), m.delta())));
         }
     }
 

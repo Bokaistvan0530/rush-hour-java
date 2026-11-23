@@ -29,9 +29,12 @@ public final class ComputerPlayer {
    * @return egy lepes, vagy ures eredmeny, ha nincs szabalyos lepes
    */
   public Optional<Board.Move> choose(Board board) {
+    List<Board.Move> moves = new ArrayList<>(board.moves());
+    // B a gep sajat celjarmuve, ezert csak a B kilepo lepese valaszthato.
+    board.exitMove('B').ifPresent(moves::add);
     List<Vehicle> candidates = new ArrayList<>();
     for (Vehicle v : board.vehicles()) {
-      if (board.moves().stream().anyMatch(m -> m.id() == v.id())) {
+      if (moves.stream().anyMatch(m -> m.id() == v.id())) {
         candidates.add(v);
       }
     }
@@ -39,10 +42,7 @@ public final class ComputerPlayer {
       return Optional.empty();
     }
     char id = candidates.get(random.nextInt(candidates.size())).id();
-    List<Board.Move> legal = board.moves()
-        .stream()
-        .filter(m -> m.id() == id)
-        .toList();
+    List<Board.Move> legal = moves.stream().filter(m -> m.id() == id).toList();
     return Optional.of(legal.get(random.nextInt(legal.size())));
   }
 }

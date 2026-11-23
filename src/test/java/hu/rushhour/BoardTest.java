@@ -47,9 +47,39 @@ class BoardTest {
     void exitRemovesHero() {
         Board b = new Board(4, 8);
         b.add(new Vehicle('A', 1, 6, 2, true));
-        assertTrue(b.exit('A'));
+        assertTrue(b.canSlideOut('A', 1));
+        b.slideOut('A', 1);
         assertNull(b.get('A'));
-        assertFalse(b.exit('A'));
+        assertFalse(b.canSlideOut('A', 1));
+    }
+
+    @Test
+    void longSlideCanExitOnlyThroughTheRightOpening() {
+        Board b = new Board(4, 8);
+        b.add(new Vehicle('A', 1, 4, 2, true));
+        assertTrue(b.canSlideOut('A', 3));
+        assertFalse(b.canSlideOut('A', 4));
+        assertFalse(b.canSlideOut('A', -1));
+        b.slideOut('A', 3);
+        assertNull(b.get('A'));
+    }
+
+    @Test
+    void blockingCarPreventsExitSlide() {
+        Board b = new Board(4, 8);
+        b.add(new Vehicle('A', 1, 3, 2, true));
+        b.add(new Vehicle('C', 1, 5, 2, false));
+        assertFalse(b.canSlideOut('A', 4));
+        assertThrows(IllegalArgumentException.class, () -> b.slideOut('A', 4));
+    }
+
+    @Test
+    void computerCarCanSlideOutToTheLeft() {
+        Board b = new Board(4, 8);
+        b.add(new Vehicle('B', 1, 2, 2, true));
+        assertTrue(b.canSlideOut('B', -3));
+        b.slideOut('B', -3);
+        assertNull(b.get('B'));
     }
 
     @Test

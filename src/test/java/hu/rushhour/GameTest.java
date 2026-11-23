@@ -30,6 +30,11 @@ class GameTest {
 
     private String runGame(Board board, String commands,
                            ScoreRepository scores) {
+        return runGame(board, commands, scores, new Random(42));
+    }
+
+    private String runGame(Board board, String commands,
+                           ScoreRepository scores, Random random) {
 
         PrintStream original = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -41,7 +46,7 @@ class GameTest {
             Game game = new Game(
                     board,
                     new Scanner(commands),
-                    new Random(42),
+                    random,
                     scores
             );
 
@@ -115,12 +120,12 @@ class GameTest {
     }
 
     @Test
-    void invalidExitIdShouldNotWin() throws Exception {
+    void invalidVehicleIdCannotWin() throws Exception {
         ScoreRepository scores = mock(ScoreRepository.class);
         Board board = new Board(6, 12);
         board.add(new Vehicle('A', 2, 10, 2, true));
         board.add(new Vehicle('B', 4, 5, 2, true));
-        String output = runGame(board, "Anna\nexit Alice\nquit\n", scores);
+        String output = runGame(board, "Anna\nmove Alice 1\nquit\n", scores);
         assertTrue(output.contains("Vehicle id must be one character"));
         assertFalse(output.contains("You win!"));
     }
@@ -137,14 +142,14 @@ class GameTest {
     }
 
     @Test
-    void exitBeforeEdgeShouldFail() {
+    void reachingInsideTheBoardDoesNotCountAsWin() throws Exception {
         ScoreRepository scores = mock(ScoreRepository.class);
 
         String output = runGame(
-                createBoard(), "Anna\nexit A\nquit\n", scores);
+                createBoard(), "Anna\nmove A 1\nquit\n", scores);
 
-        assertTrue(output.contains(
-                "A must reach the right edge first"));
+        assertFalse(output.contains("You win!"));
+        verify(scores, never()).win(anyString());
     }
 
     @Test
@@ -164,7 +169,7 @@ class GameTest {
         board.add(new Vehicle('B', 4, 5, 2, true));
 
         String output = runGame(
-                board, "Anna\nexit A\n", scores);
+                board, "Anna\nmove A 1\n", scores);
 
         assertTrue(output.contains("You win!"));
         verify(scores).win("Anna");
@@ -179,10 +184,46 @@ class GameTest {
         board.add(new Vehicle('B', 4, 0, 2, true));
 
         String output = runGame(
-                board, "Anna\nmove A 1\n", scores);
+                board, "Anna\nmove A 1\n", scores, new Random() {
+                    @Override
+                    public int nextInt(int bound) {
+                        return bound - 1;
+                    }
+                });
 
+        assertTrue(output.contains("Computer moved B by -1"));
         assertTrue(output.contains("Computer wins!"));
         verify(scores).win("Computer");
+    }
+
+    @Test
+    void playerMovingBToLeftEdgeDoesNotWinForComputerWithoutComputerSlide() throws Exception {
+        ScoreRepository scores = mock(ScoreRepository.class);
+        Board board = new Board(6, 12);
+        board.add(new Vehicle('A', 2, 4, 2, true));
+        board.add(new Vehicle('B', 4, 1, 2, true));
+
+        String output = runGame(board, "Anna\nmove B -1\nquit\n", scores,
+                new Random() {
+                    @Override
+                    public int nextInt(int bound) {
+                        return 0;
+                    }
+                });
+        assertFalse(output.contains("Computer wins!"));
+        verify(scores, never()).win("Computer");
+    }
+
+    @Test
+    void humanCannotSlideComputerCarOffTheBoard() throws Exception {
+        ScoreRepository scores = mock(ScoreRepository.class);
+        Board board = new Board(6, 12);
+        board.add(new Vehicle('A', 2, 4, 2, true));
+        board.add(new Vehicle('B', 4, 0, 2, true));
+
+        String output = runGame(board, "Anna\nmove B -1\nquit\n", scores);
+        assertTrue(output.contains("Error: Illegal slide"));
+        verify(scores, never()).win(anyString());
     }
 
     @Test
