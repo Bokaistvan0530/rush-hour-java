@@ -10,9 +10,9 @@ Saját tanulási projekt a Programozási technológiák követelményei alapján
 5. Ha a zöld nyíl hiányzik, ellenőrizd a JDK 21-et, és nyisd meg a `pom.xml` fájlt Maven-projektként.
 
 ## Parancsok
-`move C 1`, `move A -1`, `exit A`, `scores`, `save tabla.txt`, `load tabla.txt`, `savexml mentes.xml`, `loadxml mentes.xml`, `help`, `quit`.
+`move C 1`, `move A -1`, `scores`, `save tabla.txt`, `load tabla.txt`, `savexml mentes.xml`, `loadxml mentes.xml`, `help`, `quit`.
 
-A járművek csak a saját tengelyük mentén csúszhatnak. A kijáratot a megfelelő szélen álló A/B jármű `exit` művelete használja. A program induláskor alapértelmezett pályát használ, vagy argumentumként megadható egy TXT-pálya. A játékállás XML-ben is menthető és folytatható. Az eredményeket H2 JDBC adatbázis tárolja.
+A járművek csak a saját tengelyük mentén csúszhatnak. Az A céljármű a jobb, a B a bal szélen saját játékosa által végrehajtott kilépő csúsztatással nyer. Például ha A a jobb szélen áll, a `move A 1` kivezeti a tábláról. A program induláskor alapértelmezett pályát használ, vagy argumentumként megadható egy TXT-pálya. A játékállás XML-ben is menthető és folytatható. Az eredményeket H2 JDBC adatbázis tárolja.
 
 ## Csomagok
 - `app`: indítás; `config`: állandók; `model`: tábla és járművek
