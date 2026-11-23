@@ -13,6 +13,14 @@ public final class CommandParser {
    * @param args command arguments
    */
   public record Command(String name, String[] args) {
+    public Command {
+      args = args.clone();
+    }
+
+    @Override
+    public String[] args() {
+      return args.clone();
+    }
   }
 
   /**

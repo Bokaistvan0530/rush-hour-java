@@ -14,6 +14,17 @@ class CommandParserTest {
     }
 
     @Test
+    void parsedCommandProtectsItsArrayFromExternalChanges() {
+        var original = new String[] {"A", "2"};
+        var command = new CommandParser.Command("move", original);
+        original[0] = "B";
+        assertEquals("A", command.args()[0]);
+        var exposed = command.args();
+        exposed[0] = "C";
+        assertEquals("A", command.args()[0]);
+    }
+
+    @Test
     void rejectsBlank() {
         assertThrows(IllegalArgumentException.class, () -> new CommandParser().parse(" "));
     }
