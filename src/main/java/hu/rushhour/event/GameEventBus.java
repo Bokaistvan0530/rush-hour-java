@@ -7,6 +7,7 @@ import java.util.Objects;
 /** Observer pattern: listeners can react to game events. */
 public final class GameEventBus {
 
+  /** Stores listeners for the game. */
   private final List<GameEventListener> listeners = new ArrayList<>();
 
   /**
@@ -14,7 +15,7 @@ public final class GameEventBus {
    *
    * @param listener event listener
    */
-  public void subscribe(GameEventListener listener) {
+  public void subscribe(final GameEventListener listener) {
     listeners.add(Objects.requireNonNull(listener));
   }
 
@@ -23,7 +24,7 @@ public final class GameEventBus {
    *
    * @param event event to publish
    */
-  public void publish(GameEvent event) {
+  public void publish(final GameEvent event) {
     for (GameEventListener listener : List.copyOf(listeners)) {
       listener.onEvent(event);
     }

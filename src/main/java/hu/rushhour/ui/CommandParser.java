@@ -13,6 +13,7 @@ public final class CommandParser {
    * @param args command arguments
    */
   public record Command(String name, String[] args) {
+    /** Defensively copies the argument array. */
     public Command {
       args = args.clone();
     }
@@ -29,7 +30,7 @@ public final class CommandParser {
    * @param text input text
    * @return parsed command
    */
-  public Command parse(String text) {
+  public Command parse(final String text) {
     if (text == null || text.isBlank()) {
       throw new IllegalArgumentException("Empty command");
     }

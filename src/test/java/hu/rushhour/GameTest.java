@@ -16,8 +16,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Random;
 import java.util.Scanner;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 
 class GameTest {
 
@@ -28,13 +34,13 @@ class GameTest {
         return board;
     }
 
-    private String runGame(Board board, String commands,
-                           ScoreRepository scores) {
+    private String runGame(final Board board, final String commands,
+                           final ScoreRepository scores) {
         return runGame(board, commands, scores, new Random(42));
     }
 
-    private String runGame(Board board, String commands,
-                           ScoreRepository scores, Random random) {
+    private String runGame(final Board board, final String commands,
+                           final ScoreRepository scores, final Random random) {
 
         PrintStream original = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -186,7 +192,7 @@ class GameTest {
         String output = runGame(
                 board, "Anna\nmove A 1\n", scores, new Random() {
                     @Override
-                    public int nextInt(int bound) {
+                    public int nextInt(final int bound) {
                         return bound - 1;
                     }
                 });
@@ -206,7 +212,7 @@ class GameTest {
         String output = runGame(board, "Anna\nmove B -1\nquit\n", scores,
                 new Random() {
                     @Override
-                    public int nextInt(int bound) {
+                    public int nextInt(final int bound) {
                         return 0;
                     }
                 });

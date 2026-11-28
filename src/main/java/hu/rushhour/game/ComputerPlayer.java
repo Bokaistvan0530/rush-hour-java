@@ -11,6 +11,7 @@ import java.util.Random;
 /** Veletlenszeruen kivalaszt egy mozgathato autot es egy szabalyos lepest. */
 public final class ComputerPlayer {
 
+  /** Stores random for the game. */
   private final Random random;
 
   /**
@@ -18,7 +19,7 @@ public final class ComputerPlayer {
    *
    * @param random veletlenszam-generator
    */
-  public ComputerPlayer(Random random) {
+  public ComputerPlayer(final Random random) {
     this.random = Objects.requireNonNull(random);
   }
 
@@ -28,7 +29,7 @@ public final class ComputerPlayer {
    * @param board aktualis jatektabla
    * @return egy lepes, vagy ures eredmeny, ha nincs szabalyos lepes
    */
-  public Optional<Board.Move> choose(Board board) {
+  public Optional<Board.Move> choose(final Board board) {
     List<Board.Move> moves = new ArrayList<>(board.moves());
     // B a gep sajat celjarmuve, ezert csak a B kilepo lepese valaszthato.
     board.exitMove('B').ifPresent(moves::add);

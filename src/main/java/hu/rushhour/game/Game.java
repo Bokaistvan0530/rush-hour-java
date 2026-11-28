@@ -23,16 +23,29 @@ import java.util.Scanner;
 * Console controller: human turn, computer turn, sliding exits, save and resume.
 */
 public final class Game {
+  /** Number of command arguments required for a move. */
+  private static final int MOVE_ARGUMENT_COUNT = 3;
+  /** Stores LOG for the game. */
   private static final Logger LOG = LoggerFactory.getLogger(Game.class);
+  /** Stores menu for the game. */
   private final ConsoleMenu menu = new ConsoleMenu();
+  /** Stores printer for the game. */
   private final BoardPrinter printer = new BoardPrinter();
+  /** Stores validator for the game. */
   private final MoveValidator validator = new MoveValidator();
+  /** Stores events for the game. */
   private final GameEventBus events = new GameEventBus();
+  /** Stores board for the game. */
   private Board board;
+  /** Stores input for the game. */
   private final Scanner input;
+  /** Stores ai for the game. */
   private final ComputerPlayer ai;
+  /** Stores scores for the game. */
   private final ScoreRepository scores;
+  /** Stores player for the game. */
   private String player = "Player";
+  /** Stores turn for the game. */
   private Turn turn = Turn.HUMAN;
 
   /**
@@ -43,7 +56,8 @@ public final class Game {
   * @param random random generator
   * @param scores score repository
   */
-  public Game(Board board, Scanner input, Random random, ScoreRepository scores) {
+  public Game(final Board board, final Scanner input,
+      final Random random, final ScoreRepository scores) {
     this.board = board;
     this.input = input;
     this.ai = new ComputerPlayer(random);
@@ -119,7 +133,7 @@ public final class Game {
             System.out.println("Game resumed.");
           }
           case "move" -> {
-            require(p, 3);
+            require(p, MOVE_ARGUMENT_COUNT);
             char id = vehicleId(p[1]);
             int distance = Integer.parseInt(p[2]);
             if (id == GameSettings.HUMAN_CAR && board.canSlideOut(id, distance)) {
@@ -161,7 +175,7 @@ public final class Game {
     return false;
   }
 
-  private void finish(GameResult result) {
+  private void finish(final GameResult result) {
     LOG.info("Game finished: {}", result);
     switch (result) {
       case HUMAN_WIN -> {
@@ -173,10 +187,11 @@ public final class Game {
         recordWin("Computer");
       }
       case DRAW -> System.out.println("No legal moves: draw.");
+      default -> throw new IllegalStateException("Unknown result: " + result);
     }
   }
 
-  private void recordWin(String name) {
+  private void recordWin(final String name) {
     try {
       scores.win(name);
     } catch (SQLException e) {
@@ -184,14 +199,14 @@ public final class Game {
     }
   }
 
-  private static char vehicleId(String text) {
+  private static char vehicleId(final String text) {
     if (text.length() != 1 || !Character.isLetterOrDigit(text.charAt(0))) {
       throw new IllegalArgumentException("Vehicle id must be one character");
     }
     return Character.toUpperCase(text.charAt(0));
   }
 
-  private static void require(String[] p, int n) {
+  private static void require(final String[] p, final int n) {
     if (p.length != n) {
       throw new IllegalArgumentException("Expected " + (n - 1) + " argument(s)");
     }

@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BoardIoTest {
+    /** Field used by the game. */
     @TempDir
     Path tmp;
 

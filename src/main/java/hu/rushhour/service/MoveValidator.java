@@ -13,7 +13,7 @@ public final class MoveValidator {
    * @param delta movement
    * @return true for a legal move
    */
-  public boolean isLegal(Board board, char id, int delta) {
+  public boolean isLegal(final Board board, final char id, final int delta) {
     return board != null && board.canMove(id, delta);
   }
 
@@ -24,7 +24,7 @@ public final class MoveValidator {
    * @param id vehicle id
    * @param delta movement
    */
-  public void validate(Board board, char id, int delta) {
+  public void validate(final Board board, final char id, final int delta) {
     if (!isLegal(board, id, delta)) {
       throw new IllegalArgumentException("Illegal slide: " + id + " " + delta);
     }

@@ -36,7 +36,7 @@ public final class XmlSave {
    * @param s snapshot
    * @throws Exception when saving fails
    */
-  public static void save(Path file, Snapshot s) throws Exception {
+  public static void save(final Path file, final Snapshot s) throws Exception {
     Document d = DocumentBuilderFactory.newInstance()
         .newDocumentBuilder()
         .newDocument();
@@ -69,7 +69,7 @@ public final class XmlSave {
    * @return loaded snapshot
    * @throws Exception when loading fails
    */
-  public static Snapshot load(Path file) throws Exception {
+  public static Snapshot load(final Path file) throws Exception {
     DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
     f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
     f.setFeature("http://xml.org/sax/features/external-general-entities", false);

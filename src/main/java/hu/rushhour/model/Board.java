@@ -13,9 +13,20 @@ import java.util.Optional;
  * A felulet es az adatbazis nem resze.
  */
 public final class Board {
+  /** Maximum number of board rows. */
+  private static final int MAX_ROWS = 99;
 
+  /** Minimum number of board columns. */
+  private static final int MIN_COLUMNS = 4;
+
+  /** Maximum number of board columns. */
+  private static final int MAX_COLUMNS = 26;
+
+  /** Stores rows for the game. */
   private final int rows;
+  /** Stores cols for the game. */
   private final int cols;
+  /** Stores Character for the game. */
   private final Map<Character, Vehicle> vehicles = new LinkedHashMap<>();
 
   /**
@@ -24,8 +35,8 @@ public final class Board {
    * @param rows a sorok szama
    * @param cols az oszlopok szama
    */
-  public Board(int rows, int cols) {
-    if (rows < 2 || rows > 99 || cols < 4 || cols > 26) {
+  public Board(final int rows, final int cols) {
+    if (rows < 2 || rows > MAX_ROWS || cols < MIN_COLUMNS || cols > MAX_COLUMNS) {
       throw new IllegalArgumentException("Invalid board size");
     }
     this.rows = rows;
@@ -65,7 +76,7 @@ public final class Board {
    * @param id a jarmu azonositoja
    * @return a jarmu vagy null
    */
-  public Vehicle get(char id) {
+  public Vehicle get(final char id) {
     return vehicles.get(Character.toUpperCase(id));
   }
 
@@ -74,7 +85,7 @@ public final class Board {
    *
    * @param v a jarmu
    */
-  public void add(Vehicle v) {
+  public void add(final Vehicle v) {
     if (v == null) {
       throw new IllegalArgumentException("Invalid placement: null");
     }
@@ -84,7 +95,7 @@ public final class Board {
     vehicles.put(v.id(), v);
   }
 
-  private boolean fits(Vehicle v, char ignore) {
+  private boolean fits(final Vehicle v, final char ignore) {
     for (int i = 0; i < v.length(); i++) {
       int r = v.row() + (v.horizontal() ? 0 : i);
       int c = v.col() + (v.horizontal() ? i : 0);
@@ -113,7 +124,7 @@ public final class Board {
    * @param delta az elmozdulas
    * @return igaz, ha a mozgas szabalyos
    */
-  public boolean canMove(char id, int delta) {
+  public boolean canMove(final char id, final int delta) {
     Vehicle v = get(id);
     // A long tipus megakadalyozza az Integer.MIN_VALUE tulcsordulasat.
     long distance = Math.abs((long) delta);
@@ -141,7 +152,7 @@ public final class Board {
    * @param id jarmu azonosito
    * @param delta elmozdulas
    */
-  public void move(char id, int delta) {
+  public void move(final char id, final int delta) {
     if (!canMove(id, delta)) {
       throw new IllegalArgumentException("Illegal move");
     }
@@ -172,13 +183,14 @@ public final class Board {
    * @param id jarmu azonosito
    * @return igaz, ha a jarmu kijaratnal van
    */
-  public boolean canExit(char id) {
-    id = Character.toUpperCase(id);
-    Vehicle v = get(id);
+  public boolean canExit(final char id) {
+    char normalizedId = Character.toUpperCase(id);
+    Vehicle v = get(normalizedId);
     if (v == null || !v.horizontal()) {
       return false;
     }
-    return id == 'A' ? v.col() + v.length() == cols : id == 'B' && v.col() == 0;
+    return normalizedId == 'A' ? v.col() + v.length() == cols
+        : normalizedId == 'B' && v.col() == 0;
   }
 
   /**
@@ -189,18 +201,18 @@ public final class Board {
    * @param id A (jobbra) vagy B (balra)
    * @return a kivezeto lepes, ha a kijarathoz vezeto ut szabad
    */
-  public Optional<Move> exitMove(char id) {
-    id = Character.toUpperCase(id);
-    Vehicle v = get(id);
-    if (v == null || !v.horizontal() || (id != 'A' && id != 'B')) {
+  public Optional<Move> exitMove(final char id) {
+    char normalizedId = Character.toUpperCase(id);
+    Vehicle v = get(normalizedId);
+    if (v == null || !v.horizontal() || (normalizedId != 'A' && normalizedId != 'B')) {
       return Optional.empty();
     }
-    int delta = id == 'A' ? cols - (v.col() + v.length()) + 1 : -v.col() - 1;
+    int delta = normalizedId == 'A' ? cols - (v.col() + v.length()) + 1 : -v.col() - 1;
     int inside = delta - Integer.signum(delta);
-    if (inside != 0 && !canMove(id, inside)) {
+    if (inside != 0 && !canMove(normalizedId, inside)) {
       return Optional.empty();
     }
-    return Optional.of(new Move(id, delta));
+    return Optional.of(new Move(normalizedId, delta));
   }
 
   /**
@@ -210,7 +222,7 @@ public final class Board {
    * @param delta az utolso csusztatas tavolsaga
    * @return igaz, ha ez szabalyos kilepes
    */
-  public boolean canSlideOut(char id, int delta) {
+  public boolean canSlideOut(final char id, final int delta) {
     return exitMove(id).map(move -> move.delta() == delta).orElse(false);
   }
 
@@ -220,7 +232,7 @@ public final class Board {
    * @param id celjarmu azonosito
    * @param delta kilepo csusztatas
    */
-  public void slideOut(char id, int delta) {
+  public void slideOut(final char id, final int delta) {
     if (!canSlideOut(id, delta)) {
       throw new IllegalArgumentException("Illegal exit slide");
     }

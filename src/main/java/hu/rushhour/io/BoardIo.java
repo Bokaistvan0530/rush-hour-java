@@ -41,7 +41,7 @@ public final class BoardIo {
    * @return the loaded board
    * @throws IOException when the file is invalid
    */
-  public static Board load(Path path) throws IOException {
+  public static Board load(final Path path) throws IOException {
     List<String> lines = Files.readAllLines(path)
         .stream()
         .map(String::trim)
@@ -80,7 +80,7 @@ public final class BoardIo {
    * @param path destination
    * @throws IOException when writing fails
    */
-  public static void save(Board b, Path path) throws IOException {
+  public static void save(final Board b, final Path path) throws IOException {
     List<String> lines = new ArrayList<>();
     lines.add(b.rows() + " " + b.cols());
     for (Vehicle v : b.vehicles()) {

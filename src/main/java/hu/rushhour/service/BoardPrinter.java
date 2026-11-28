@@ -11,7 +11,7 @@ public final class BoardPrinter {
    * @param board game board
    * @return board as text
    */
-  public String print(Board board) {
+  public String print(final Board board) {
     return board.render();
   }
 }

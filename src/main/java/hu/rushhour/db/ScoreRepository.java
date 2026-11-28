@@ -10,6 +10,7 @@ import java.sql.Statement;
 /** JDBC adatbazis-kezeles a beepitett H2 adatbazissal. */
 public final class ScoreRepository {
 
+  /** Stores url for the game. */
   private final String url;
 
   /**
@@ -17,7 +18,7 @@ public final class ScoreRepository {
    *
    * @param file adatbazis fajljanak utvonala
    */
-  public ScoreRepository(String file) {
+  public ScoreRepository(final String file) {
     url = "jdbc:h2:file:" + file;
   }
 
@@ -46,7 +47,7 @@ public final class ScoreRepository {
    * @param name jatekos neve
    * @throws SQLException ha adatbazishiba tortenik
    */
-  public void win(String name) throws SQLException {
+  public void win(final String name) throws SQLException {
     String sql = "MERGE INTO scores (player,wins) KEY(player) "
         + "VALUES (?, COALESCE("
         + "(SELECT wins FROM scores WHERE player=?),0)+1)";

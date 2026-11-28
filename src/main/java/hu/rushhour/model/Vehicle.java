@@ -24,7 +24,7 @@ public record Vehicle(char id, int row, int col, int length, boolean horizontal)
    * @param distance signed distance
    * @return the shifted vehicle
    */
-  public Vehicle shifted(int distance) {
+  public Vehicle shifted(final int distance) {
     return new Vehicle(id, row + (horizontal ? 0 : distance),
         col + (horizontal ? distance : 0), length, horizontal);
   }

@@ -12,7 +12,7 @@ public final class DefaultBoardLoader {
    * @param file a palya fajlja
    * @return a betoltott vagy alapertelmezett palya
    */
-  public Board loadOrDefault(Path file) {
+  public Board loadOrDefault(final Path file) {
     if (file == null) {
       return BoardIo.defaults();
     }

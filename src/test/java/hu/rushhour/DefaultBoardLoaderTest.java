@@ -5,12 +5,12 @@ import hu.rushhour.io.DefaultBoardLoader;
 import hu.rushhour.model.Board;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DefaultBoardLoaderTest {
 
+  /** Field used by the game. */
   @TempDir
   Path tempDir;
 

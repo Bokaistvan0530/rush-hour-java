@@ -20,7 +20,7 @@ public final class Main {
    *
    * @param args parancssori argumentumok
    */
-  public static void main(String[] args) {
+  public static void main(final String[] args) {
     Board board;
     try {
       Path path = args.length > 0 ? Path.of(args[0]) : null;
